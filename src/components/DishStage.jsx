@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef } from "react";
+import frames from "../data/frames.json";
 import { smooth } from "../lib/motion";
 import Dish from "./Dish";
 
@@ -7,20 +8,24 @@ import Dish from "./Dish";
 //   apart   0 = closed, 1 = open          labels  how visible the labels are, 0 to 1
 //   enter   0 = still rolling in, 1 = in place
 //   lift    pixels to move the closed dish down     top  pixels to keep free above the open dish
+// It returns the width of the closed dish, so the turning video can match it.
 const DishStage = forwardRef(function DishStage({ dish, eager = false, wide = 0.6, tall = 0.96, phone = 0.84 }, ref) {
+  // How much of its frame the closed dish fills, measured from the middle to its widest side.
+  const { x: start, w: size } = frames[dish.id].whole;
+  const reach = Math.max(50 - start, start + size - 50) / 50;
   const root = useRef(), holder = useRef(), plate = useRef(), labels = useRef([]);
 
   useImperativeHandle(ref, () => ({
     draw({ apart, labels: on = 0, enter = 1, lift = 0, top = 0, tiltX = 0, tiltY = 0 }) {
       const area = root.current.getBoundingClientRect();
       const narrow = area.width < 700;
-      const width = Math.min(area.width * (narrow ? 1.18 : area.height > area.width ? 0.94 : wide), area.height * (narrow ? phone : tall));
+      const width = Math.min(area.width * (narrow ? Math.min(1.18, 0.98 / reach) : area.height > area.width ? 0.94 : wide), area.height * (narrow ? phone : tall));
       holder.current.style.width = `${width}px`;
 
       const room = area.height * 0.92 - top;
       const open = plate.current.fit(room, narrow ? 0.62 : 0.66);
       const scale = (1 + (open - 1) * apart) * (0.6 + 0.4 * enter);
-      const x = (narrow ? -apart * area.width * 0.23 : 0) + (1 - enter) * area.width * 0.3;
+      const x = (narrow ? -apart * Math.max(0, Math.min(area.width * 0.23, (area.width - width * scale * reach) / 2)) : 0) + (1 - enter) * area.width * 0.3;
       const down = lift * (1 - apart) + (top / 2) * apart + (1 - enter) * area.height * 0.3;
       holder.current.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${down}px, 0) rotate(${(1 - enter) * 30}deg) scale(${scale})`;
       plate.current.set({ apart, space: room / ((width / 1.1) * open), tiltX, tiltY });
@@ -40,8 +45,9 @@ const DishStage = forwardRef(function DishStage({ dish, eager = false, wide = 0.
         element.style.transform = `translate3d(${side + (1 - on) * (left ? -40 : 40)}px, ${y}px, 0) translate(${left ? "-100%" : "0"}, -50%)`;
         element.classList.toggle("is-left", left);
       }
+      return width;
     }
-  }), [dish, wide, tall, phone]);
+  }), [dish, wide, tall, phone, reach]);
 
   return (
     <div ref={root} className="dish-stage absolute inset-0">

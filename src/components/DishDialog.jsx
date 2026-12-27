@@ -10,7 +10,7 @@ import SpinClip from "./SpinClip";
 function DishView({ dish }) {
   const area = useRef(), stage = useRef(), dark = useRef(), loose = useRef(), spin = useRef();
   const [open, setOpen] = useState(false);
-  const motion = useRef({ enter: 0, apart: 0, turn: false });
+  const motion = useRef({ enter: 0, apart: 0, turn: false, width: 0 });
 
   const toggle = () => {
     motion.current.turn = open && !prefersReducedMotion(); // turn once it has closed
@@ -23,7 +23,7 @@ function DishView({ dish }) {
     if (m.enter === 1 && !calm) spin.current.load();
 
     if (open) spin.current.stop();
-    const turning = spin.current.draw(delta);
+    const turning = spin.current.draw(delta, m.width);
     area.current.classList.toggle("is-turning", turning === 1);
 
     // Wait until the dish has rolled in and shows its front before the layers move.
@@ -33,7 +33,7 @@ function DishView({ dish }) {
     if (m.turn && m.apart === 0 && spin.current.start()) m.turn = false;
 
     const apart = smooth(m.apart, 0, 1);
-    stage.current.draw({ apart, labels: labelsAt(m.apart), enter: smooth(m.enter, 0, 1), top: area.current.clientWidth < 640 ? 60 : 0 });
+    m.width = stage.current.draw({ apart, labels: labelsAt(m.apart), enter: smooth(m.enter, 0, 1), top: area.current.clientWidth < 640 ? 60 : 0 });
     dark.current.style.opacity = apart;
     loose.current.style.opacity = 1 - smooth(m.apart, 0, 0.3);
   });

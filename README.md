@@ -6,7 +6,7 @@ Click a burger, a plate of wings or a milkshake. It opens layer by layer, names 
 
 [![Demo: a burger comes apart while scrolling, then wings and a milkshake open and turn in a popup](docs/demo.webp)](docs/demo.mp4)
 
-**Live demo:** to be added | **[Watch the full recording](docs/demo.mp4)** (80 seconds, no sound)
+**[Live demo](https://tavolune.netlify.app)** | **[Watch the full recording](docs/demo.mp4)** (80 seconds, no sound)
 
 Tavolune is a concept, not a real restaurant. The name, food, prices and bookings are invented.
 
@@ -108,4 +108,4 @@ Then copy the pictures to `public/img` and join `frames.json` and `menu-frames.j
 
 ## Author
 
-Fatima Hamid, full-stack developer: [GitHub](https://github.com/FatimaHamidDev), [LinkedIn](https://linkedin.com/in/fatimahamid-developer)
+Fatima Hamid, full-stack developer: [Website](https://fatimahamid.com), [GitHub](https://github.com/FatimaHamidDev), [LinkedIn](https://linkedin.com/in/fatimahamid-developer)

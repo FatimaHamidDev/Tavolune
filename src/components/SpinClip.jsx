@@ -59,24 +59,25 @@ const SpinClip = forwardRef(function SpinClip({ id, room = 1.15 }, ref) {
       return true;
     },
     stop() { now.current.playing = false; },
-    draw(delta) {
+    draw(delta, width) {
       const element = video.current, state = now.current;
       if (element.ended) state.playing = false;
       const goal = state.playing && !element.paused && !element.seeking && element.currentTime > 0 ? 1 : 0;
       state.shown = Math.min(1, Math.max(0, state.shown + (goal ? 1 : -1) * delta / 0.18));
       if (state.shown > 0) paint.current?.draw(element);
       else if (!state.playing && !element.paused) element.pause();
+      canvas.current.style.width = `${width * room}px`;
       canvas.current.style.opacity = state.shown;
       return state.shown;
     }
-  }), []);
+  }), [room]);
 
   useEffect(() => () => paint.current?.free(), []);
 
   return (
-    <div className="spin-area pointer-events-none absolute inset-0" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
       <video ref={video} src={clip(id)} preload="none" muted playsInline tabIndex={-1} className="absolute left-0 top-0 h-px w-px opacity-0" />
-      <canvas ref={canvas} width="704" height="640" style={{ "--room": room }} className="spin-canvas absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0" />
+      <canvas ref={canvas} width="704" height="640" className="spin-canvas absolute max-w-none left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0" />
     </div>
   );
 });

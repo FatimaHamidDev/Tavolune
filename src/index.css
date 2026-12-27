@@ -53,10 +53,5 @@ body { @apply font-sans antialiased; font-size: 1.0625rem; line-height: 1.5; ove
 }
 @media (prefers-reduced-motion: reduce) { .poster, .dish-dialog[open] { animation: none; } }
 
-/* The turning dish must be exactly as big as the closed one in DishStage. The video has a wider
-   view (--room), so handles stay inside the frame, and that is added back here. */
-.spin-area { container-type: size; }
-.spin-canvas { --dish: min(82cqw, 98cqh); width: calc(var(--dish) * var(--room)); max-width: none; aspect-ratio: 1.1; }
-@container (max-aspect-ratio: 1) { .spin-canvas { --dish: min(94cqw, 98cqh); } }
-@container (max-width: 700px) { .spin-canvas { --dish: min(118cqw, 84cqh); } }
+.spin-canvas { aspect-ratio: 1.1; }
 @media (max-height: 480px) { .layer-label small { display: none; } }
